@@ -1,0 +1,23 @@
+#!/bin/bash
+# check args
+if [ $# -eq 0 ]; then
+    # no args: toggle based on whether app is running
+    if pgrep -x "GlobalProtect" >/dev/null 2>&1; then
+        set -- "unload"
+    else
+        set -- "load"
+    fi
+elif [ $# -ne 1 ] || ! [[ "$1" =~ ^(load|unload)$ ]]; then
+    echo "usage: gptoggle [load|unload]"
+    echo "  without arguments: toggles (load if stopped, unload if running)"
+    exit 22
+fi
+# toggle program
+launchctl $1 /Library/LaunchAgents/com.paloaltonetworks.gp.pangp*
+
+# also open the app on load, kill it on unload
+if [ "$1" = "load" ]; then
+    open -a "GlobalProtect"
+elif [ "$1" = "unload" ]; then
+    pkill -x "GlobalProtect" 2>/dev/null
+fi
